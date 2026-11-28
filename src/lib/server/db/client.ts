@@ -3,7 +3,7 @@ import postgres from "postgres";
 import { ConfigError, databaseSsl, getConfig } from "../config";
 import { currentCloudflareContext } from "../runtime";
 import { MIGRATIONS } from "./schema";
-import { seedDemoData } from "./demo-seed";
+import { seedDemoData, seedStarterContent } from "./demo-seed";
 
 export type Row = Record<string, unknown>;
 
@@ -89,7 +89,7 @@ function wrapPostgres(client: PostgresClient): Sql {
   };
 }
 
-async function openMemory(): Promise<Sql> {
+export async function openMemory(): Promise<Sql> {
   const pg = new PGlite();
   await pg.waitReady;
   return wrapPglite(pg);
@@ -150,6 +150,9 @@ export function getDb(): Promise<Sql> {
       await migrate(db);
       if (config.dbMode === "memory") {
         await seedDemoData(db);
+      } else {
+        // The starter clips are a convenience: a failure is logged, and the site keeps working without them.
+        await seedStarterContent(db).catch((error: unknown) => console.error("[starter] catalog not loaded:", error));
       }
       return db;
     })();

@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
+import catalog from "@/lib/demo/catalog.json";
 import { resetDbForTests, getDb } from "@/lib/server/db/client";
 import { consumeRate } from "@/lib/server/rate-limit";
 import { deleteOwnComment, listCommentsForVideo, postComment, recordViewForDevice, setLikeForDevice, submitReport } from "@/lib/server/services/engagement";
@@ -25,9 +26,10 @@ function request(url: string, deviceId: string, init: RequestInit & { bearer?: s
   return new Request(url, { ...init, headers });
 }
 
-const SLEEP_VIDEO = "20000000-0000-4000-8000-000000000005";
-const PI_VIDEO = "20000000-0000-4000-8000-000000000003";
-const SUN_VIDEO = "20000000-0000-4000-8000-000000000002";
+const clipId = (slug: string): string => catalog.videos.find((video) => video.slug === slug)?.id ?? "";
+const SLEEP_VIDEO = clipId("water-boils");
+const PI_VIDEO = clipId("pi-circle");
+const SUN_VIDEO = clipId("sunlight-travel");
 
 describe("likes and views", () => {
   it("counts one like per device and removes it on unlike", async () => {

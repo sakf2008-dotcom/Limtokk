@@ -1,6 +1,10 @@
 import { afterAll, describe, expect, it } from "vitest";
+import catalog from "@/lib/demo/catalog.json";
 import { getDb, resetDbForTests } from "@/lib/server/db/client";
 import { fetchFeed, searchVideos } from "@/lib/server/repo/videos";
+
+const CLIP_COUNT = catalog.videos.length;
+const PI_CLIP_ID = catalog.videos.find((video) => video.slug === "pi-circle")?.id ?? "";
 
 afterAll(async () => {
   await resetDbForTests();
@@ -13,7 +17,7 @@ describe("database bootstrap (PGlite, same SQL as Supabase)", () => {
     expect(migrations.map((row) => row.id)).toContain("0001_init");
 
     const approved = await db.query<{ n: number }>("SELECT count(*)::int AS n FROM videos WHERE status = 'approved'");
-    expect(Number(approved[0]?.n)).toBe(9);
+    expect(Number(approved[0]?.n)).toBe(CLIP_COUNT);
 
     const categories = await db.query<{ n: number }>("SELECT count(*)::int AS n FROM public_categories");
     expect(Number(categories[0]?.n)).toBe(10);
@@ -26,11 +30,11 @@ describe("database bootstrap (PGlite, same SQL as Supabase)", () => {
       categoryId: null,
       preferCategories: ["math"],
       offset: 0,
-      limit: 9,
+      limit: CLIP_COUNT,
       deviceHash: null,
       now: new Date(),
     });
-    expect(feed).toHaveLength(9);
+    expect(feed).toHaveLength(CLIP_COUNT);
     expect(feed[0]?.categoryId).toBe("math");
     expect(feed.every((card) => card.isDemo)).toBe(true);
     expect(feed.every((card) => card.mediaUrl.startsWith("/demo-media/"))).toBe(true);
@@ -43,7 +47,7 @@ describe("database bootstrap (PGlite, same SQL as Supabase)", () => {
       categoryId: null,
       preferCategories: [],
       offset: 0,
-      limit: 9,
+      limit: CLIP_COUNT,
       deviceHash: null,
       now: new Date(),
     });
@@ -73,7 +77,7 @@ describe("database bootstrap (PGlite, same SQL as Supabase)", () => {
       limit: 10,
       deviceHash: null,
     });
-    expect(byHashtag.map((card) => card.id)).toContain("20000000-0000-4000-8000-000000000003");
+    expect(byHashtag.map((card) => card.id)).toContain(PI_CLIP_ID);
   });
 
   it("exposes the public view without any secret columns", async () => {

@@ -17,6 +17,21 @@ export const metadata: Metadata = {
   },
   description: "منصة فيديوهات تعليمية قصيرة عربية. شاهد واكتشف وتعلّم دون تسجيل حساب.",
   applicationName: "علم توك",
+  // Link previews (WhatsApp, Telegram, X and others) show this card when someone shares the site.
+  openGraph: {
+    type: "website",
+    locale: "ar_SA",
+    siteName: "علم توك",
+    title: "علم توك | اسحب وتعلّم",
+    description: "فيديوهات تعليمية قصيرة بالعربية، بدون تسجيل حساب.",
+    images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: "علم توك" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "علم توك | اسحب وتعلّم",
+    description: "فيديوهات تعليمية قصيرة بالعربية، بدون تسجيل حساب.",
+    images: ["/brand/og-image.png"],
+  },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

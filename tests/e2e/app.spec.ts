@@ -287,6 +287,12 @@ test.describe("admin quizzes and learning paths", () => {
 });
 
 test.describe("search engines and errors", () => {
+  test("shared links show the brand card", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/brand\/og-image\.png$/);
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+  });
+
   test("robots.txt keeps crawlers out until the site is opened to the public", async ({ request }) => {
     const response = await request.get("/robots.txt");
     expect(response.ok()).toBeTruthy();

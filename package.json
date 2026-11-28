@@ -15,9 +15,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "media:demo": "node scripts/generate-demo-media.mjs",
+    "media:demo": "node scripts/generate-starter-clips.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "splash": "node scripts/generate-splash.mjs",
+    "og": "node scripts/generate-og-image.mjs",
     "admin:hash-password": "node scripts/hash-admin-password.mjs"
   },
   "dependencies": {
@@ -32,6 +33,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@fontsource/cairo": "^5.3.0",
+    "@fontsource/lalezar": "^5.3.0",
+    "@fontsource/reem-kufi": "^5.3.0",
     "@opennextjs/cloudflare": "^1.20.18",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
