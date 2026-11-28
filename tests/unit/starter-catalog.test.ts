@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import catalog from "@/lib/demo/catalog.json";
 import { migrate, openMemory } from "@/lib/server/db/client";
 import { seedCatalog } from "@/lib/server/db/demo-seed";
+import { fetchFeed } from "@/lib/server/repo/videos";
 
 const CATEGORY_IDS = new Set(["science", "history", "geography", "space", "technology", "ai", "math", "health", "nature", "general"]);
 const TEMPLATES = new Set(["orbit", "thermo", "ecg", "pi", "timeline", "elevation", "typewriter", "sieve", "tile", "flow", "globe", "fiber"]);
@@ -92,6 +93,21 @@ describe("seeding the starter content", () => {
       expect(await count(db, "videos WHERE status = 'deleted'")).toBe(1);
       expect(await count(db, "videos WHERE status = 'approved'")).toBe(11);
       expect(await count(db, "videos")).toBe(12);
+    } finally {
+      await db.close();
+    }
+  });
+
+  it("serves a poster and the media for every clip, although production clips are not flagged as demo", async () => {
+    const db = await openMemory();
+    try {
+      await migrate(db);
+      await seedCatalog(db, { demo: false });
+      const feed = await fetchFeed(db, { tab: "latest", categoryId: null, preferCategories: [], offset: 0, limit: 20, deviceHash: null, now: new Date() });
+      expect(feed).toHaveLength(12);
+      expect(feed.every((card) => !card.isDemo)).toBe(true);
+      expect(feed.every((card) => card.mediaUrl.startsWith("/demo-media/"))).toBe(true);
+      expect(feed.every((card) => card.posterUrl?.startsWith("/demo-media/") === true)).toBe(true);
     } finally {
       await db.close();
     }

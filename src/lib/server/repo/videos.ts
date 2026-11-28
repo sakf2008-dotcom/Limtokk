@@ -64,7 +64,9 @@ export function toVideoCard(row: VideoCardRow): VideoCardDto {
     categoryAccent: row.category_accent,
     creator: { id: row.creator_id, name: row.creator_name, avatar: row.creator_avatar },
     mediaUrl,
-    posterUrl: row.is_demo ? publicMediaUrl("demo", row.poster_key) : null,
+    // Posters exist only for bundled clips (bucket "demo"); uploads have none. The starter clips are not flagged
+    // as demo, so the bucket decides, not the flag.
+    posterUrl: row.poster_key ? publicMediaUrl(row.storage_bucket === "demo" ? "demo" : "public", row.poster_key) : null,
     durationMs: Number(row.duration_ms),
     width: row.width,
     height: row.height,
