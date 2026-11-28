@@ -105,7 +105,7 @@ export async function saveSettings(
     if (value === undefined) continue;
     await executor.query(
       `INSERT INTO settings (key, value, updated_at, updated_by)
-       VALUES ($1, $2::jsonb, now(), $3)
+       VALUES ($1, $2::text::jsonb, now(), $3)
        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now(), updated_by = EXCLUDED.updated_by`,
       [KEY_BY_FIELD[field], JSON.stringify(value), actor],
     );

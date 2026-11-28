@@ -73,7 +73,7 @@ export async function seedCatalog(db: Sql, options: { demo: boolean }): Promise<
 
       await tx.query(
         `INSERT INTO quizzes (id, video_id, question, options, correct_index, explanation)
-         VALUES ($1::uuid, $2::uuid, $3, $4::jsonb, $5, $6)
+         VALUES ($1::uuid, $2::uuid, $3, $4::text::jsonb, $5, $6)
          ON CONFLICT (id) DO NOTHING`,
         [video.quiz.id, video.id, video.quiz.question, JSON.stringify(video.quiz.options), video.quiz.correctIndex, video.quiz.explanation],
       );

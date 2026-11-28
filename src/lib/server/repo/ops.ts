@@ -9,7 +9,7 @@ export async function appendAudit(
 ): Promise<void> {
   await db.query(
     `INSERT INTO admin_audit_logs (actor, action, target_type, target_id, details)
-     VALUES ($1, $2, $3, $4, $5::jsonb)`,
+     VALUES ($1, $2, $3, $4, $5::text::jsonb)`,
     [args.actor, args.action, args.targetType, args.targetId, JSON.stringify(args.details ?? {})],
   );
 }

@@ -155,7 +155,7 @@ export async function createQuizByAdmin(body: unknown, actor: string): Promise<s
   const db = await getDb();
   const rows = await db.query<{ id: string }>(
     `INSERT INTO quizzes (video_id, question, options, correct_index, explanation)
-     SELECT v.id, $2, $3::jsonb, $4, $5 FROM videos v WHERE v.id = $1::uuid AND v.status = 'approved'
+     SELECT v.id, $2, $3::text::jsonb, $4, $5 FROM videos v WHERE v.id = $1::uuid AND v.status = 'approved'
      RETURNING id`,
     [input.videoId, input.question, JSON.stringify(input.options), input.correctIndex, input.explanation],
   );

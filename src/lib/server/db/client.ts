@@ -64,6 +64,11 @@ function wrapPglite(pg: PGlite): Sql {
 
 type PostgresClient = ReturnType<typeof postgres>;
 
+/**
+ * JSON parameters are sent as text and cast with `::text::jsonb` (see the queries that write JSON). With the
+ * postgres.js driver, a JSON string cast straight to `::jsonb` is stored as a JSON string, not as the array
+ * or object it describes. The in-memory database does not show this, so the difference is easy to miss.
+ */
 function wrapPostgres(client: PostgresClient): Sql {
   const toExecutor = (runner: { unsafe: PostgresClient["unsafe"] }): SqlExecutor => ({
     async query<T extends object = Row>(text: string, params?: readonly unknown[]): Promise<T[]> {
@@ -95,7 +100,7 @@ export async function openMemory(): Promise<Sql> {
   return wrapPglite(pg);
 }
 
-function openPostgres(url: string): Sql {
+export function openPostgres(url: string): Sql {
   const client = postgres(url, {
     max: 5,
     // Required for Supabase's transaction pooler (port 6543), which does not support prepared statements.
